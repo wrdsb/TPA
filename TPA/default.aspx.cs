@@ -7,10 +7,10 @@ using System.Data.SqlClient;
 using System.Drawing;
 using System.Globalization;
 using System.Web;
+using System.Web.Configuration;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using System.Windows.Forms;
 using System.Xml.Linq;
 using static System.Data.Entity.Infrastructure.Design.Executor;
 using ListViewItem = System.Web.UI.WebControls.ListViewItem;
@@ -23,6 +23,8 @@ namespace TPA
         public string EmpId { get; set; }
         public string FirstName { get; set; }
         public string Surname { get; set; }
+        public string knownAsSurName { get; set; }
+        public string knownAsFirstName { get; set; }
         public string DisplayText { get; set; }
     }
     public partial class _default : System.Web.UI.Page
@@ -380,9 +382,9 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname 
+                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
                                     FROM                ec_employee 
-                                    WHERE               surname LIKE  @p + '%' 
+                                    WHERE               surname LIKE  @p + '%'  OR known_as LIKE @p + '%'
                                     ORDER BY            surname, first_name";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
@@ -392,12 +394,31 @@ namespace TPA
                     SqlDataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
+                        var empid = dr["emp_id"].ToString();
+                        var firstName = dr["firstname"].ToString();
+                        var surName = dr["surname"].ToString();
+                        var knownFirst = dr["known_as_first"].ToString();
+                        var knownSur = dr["known_as"].ToString();
+
+                        // Check if known-as fields are identical to legal names (case-insensitive)
+                        bool hasDifferentFirst = !firstName.Equals(knownFirst, StringComparison.OrdinalIgnoreCase);
+                        bool hasDifferentSur = !surName.Equals(knownSur, StringComparison.OrdinalIgnoreCase);
+
+                        string displayText = $"{empid} - {surName}, {firstName}";
+
+                        if (hasDifferentFirst || hasDifferentSur)
+                        {
+                            displayText += $" (Known as: {knownSur}, {knownFirst})";
+                        }
+
                         result.Add(new EmployeeItem
                         {
-                            EmpId = dr["emp_id"].ToString(),
-                            FirstName = dr["firstname"].ToString(),
-                            Surname = dr["surname"].ToString(),
-                            DisplayText = dr["emp_id"].ToString() + " - " + dr["surname"].ToString() + ", " + dr["firstname"].ToString()
+                            EmpId = empid,
+                            FirstName = firstName,
+                            Surname = surName,
+                            knownAsFirstName = knownFirst,
+                            knownAsSurName = knownSur,
+                            DisplayText = displayText
                         });
                     }
                 }
@@ -417,9 +438,9 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname 
+                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
                                     FROM                ec_employee 
-                                    WHERE               first_name LIKE  @p + '%' 
+                                    WHERE               first_name LIKE  @p + '%' OR known_as_first LIKE @p + '%'
                                     ORDER BY            first_name, surname ";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
@@ -429,12 +450,31 @@ namespace TPA
                     SqlDataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
+                        var empid = dr["emp_id"].ToString();
+                        var firstName = dr["firstname"].ToString();
+                        var surName = dr["surname"].ToString();
+                        var knownFirst = dr["known_as_first"].ToString();
+                        var knownSur = dr["known_as"].ToString();
+
+                        // Check if known-as fields are identical to legal names (case-insensitive)
+                        bool hasDifferentFirst = !firstName.Equals(knownFirst, StringComparison.OrdinalIgnoreCase);
+                        bool hasDifferentSur = !surName.Equals(knownSur, StringComparison.OrdinalIgnoreCase);
+
+                        string displayText = $"{empid} - {surName}, {firstName}";
+
+                        if (hasDifferentFirst || hasDifferentSur)
+                        {
+                            displayText += $" (Known as: {knownSur}, {knownFirst})";
+                        }
+
                         result.Add(new EmployeeItem
                         {
-                            EmpId = dr["emp_id"].ToString(),
-                            FirstName = dr["firstname"].ToString(),
-                            Surname = dr["surname"].ToString(),
-                            DisplayText = dr["emp_id"].ToString() + " - " + dr["surname"].ToString() + ", " + dr["firstname"].ToString()
+                            EmpId = empid,
+                            FirstName = firstName,
+                            Surname = surName,
+                            knownAsFirstName = knownFirst,
+                            knownAsSurName = knownSur,
+                            DisplayText = displayText
                         });
                     }
                 }
@@ -456,7 +496,7 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT employee_id AS emp_id, first_name AS firstname, surname 
+                    string sql = @" SELECT DISTINCT employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
                                     FROM            ec_employee 
                                     WHERE           employee_id LIKE  @p + '%' 
                                     ORDER BY        employee_id DESC ";
@@ -468,12 +508,31 @@ namespace TPA
                     SqlDataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
+                        var empid = dr["emp_id"].ToString();
+                        var firstName = dr["firstname"].ToString();
+                        var surName = dr["surname"].ToString();
+                        var knownFirst = dr["known_as_first"].ToString();
+                        var knownSur = dr["known_as"].ToString();
+
+                        // Check if known-as fields are identical to legal names (case-insensitive)
+                        bool hasDifferentFirst = !firstName.Equals(knownFirst, StringComparison.OrdinalIgnoreCase);
+                        bool hasDifferentSur = !surName.Equals(knownSur, StringComparison.OrdinalIgnoreCase);
+
+                        string displayText = $"{empid} - {surName}, {firstName}";
+
+                        if (hasDifferentFirst || hasDifferentSur)
+                        {
+                            displayText += $" (Known as: {knownSur}, {knownFirst})";
+                        }
+
                         result.Add(new EmployeeItem
                         {
-                            EmpId = dr["emp_id"].ToString(),
-                            FirstName = dr["firstname"].ToString(),
-                            Surname = dr["surname"].ToString(),
-                            DisplayText = dr["emp_id"].ToString() + " - " + dr["surname"].ToString() + ", " + dr["firstname"].ToString()
+                            EmpId = empid,
+                            FirstName = firstName,
+                            Surname = surName,
+                            knownAsFirstName = knownFirst,
+                            knownAsSurName = knownSur,                          
+                            DisplayText = displayText
                         });
                     }
                 }
@@ -565,12 +624,13 @@ namespace TPA
         {
             DataTable dt = new DataTable();
             string connString = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
+            string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
 
             try
             {
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    string sql = @" SELECT              T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
+                    string sql = $@" SELECT              T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
                                                         , T.REVIEW_YEAR_START                                               AS ReviewStartYear
                                                         , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
                                                         , T.REVIEW_DATE                                                     AS ReviewDate
@@ -591,8 +651,8 @@ namespace TPA
                                                         , T.Id
 
                                     FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T 
-                                    LEFT JOIN           [WRDSB_50_TEST].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
-                                    LEFT JOIN           [WRDSB_50_TEST].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
+                                    LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                    LEFT JOIN           [{WRDSB}].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
                                     WHERE               T.EMPLOYEE_ID =  @EmployeeID
                                     ORDER BY            T.ADDED_DATE DESC";
 
@@ -611,7 +671,14 @@ namespace TPA
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
             }
 
 
@@ -638,11 +705,12 @@ namespace TPA
             try
             {
                 string empId = Session["empId_text"].ToString();
+                string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
                 var Id = appraisalRecordsGrid.DataKeys[rowIndex].Value;
                 Session["Id"] = Id;
 
                 // Use this id to retrieve the row from the database
-                string sql = @" SELECT              T.CONTRACT_CATEGORY                         AS CONTRACT_CATEGORY
+                string sql = $@" SELECT              T.CONTRACT_CATEGORY                         AS CONTRACT_CATEGORY
                                                     , T.REVIEW_YEAR_START                       AS REVIEW_YEAR_START
                                                     , T.REVIEW_YEAR_END                         AS REVIEW_YEAR_END
                                                     , FORMAT(T.REVIEW_DATE, 'yyyy-MM-dd')       AS REVIEW_DATE
@@ -653,8 +721,8 @@ namespace TPA
                                                     , TRIM(T.SUPERINTENDENT_ID)                 AS SUPERINTENDENT_ID
                                                     , E.SURNAME + ', ' + E.FIRST_NAME           AS SUPERINTENDENT_NAME
                                 FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T
-                                LEFT JOIN           [WRDSB_50_TEST].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
-                                LEFT JOIN           [WRDSB_50_TEST].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
                                 WHERE               T.Id = @Id AND T.EMPLOYEE_ID = @empId";
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
                 {
@@ -706,7 +774,14 @@ namespace TPA
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
             }
         }
 
@@ -738,7 +813,14 @@ namespace TPA
             }
             catch (Exception ex) 
             {
-                MessageBox.Show(ex.Message);
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
             }
 
         }

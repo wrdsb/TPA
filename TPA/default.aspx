@@ -218,6 +218,41 @@
         });
 
 
+        $(function () {
+            var $startYear = $("#<%=txtReviewStartYear.ClientID %>");
+            var $endYear = $("#<%=txtReviewEndYear.ClientID %>");
+
+            $startYear.on("input change", function () 
+            {
+                var val = $.trim($(this).val());
+
+                // Check if the entered value is strictly a 4-digit number
+                if (/^\d{4}$/.test(val)) 
+                {
+                    var nextYear = parseInt(val, 10) + 1;
+                    $endYear.val(nextYear).change(); // .change() updates any attached ASP.NET validators
+                } else if (val === "") {
+                // Optional: Clear end year if start year is cleared
+                $endYear.val("").change();
+                }
+            });
+
+             $endYear.on("input change", function () 
+             {
+                 var val = $.trim($(this).val());
+
+                 // Check if the entered value is strictly a 4-digit number
+                 if (/^\d{4}$/.test(val)) 
+                 {
+                     var prevYear = parseInt(val, 10) - 1;
+                     $startYear.val(prevYear).change(); // .change() updates any attached ASP.NET validators
+                 } else if (val === "") {
+                 // Optional: Clear end year if start year is cleared
+                 $startYear.val("").change();
+                 }
+             });
+        });
+
     </script>
     <style>
         .ui-autocomplete {
@@ -327,7 +362,7 @@
                                             <br />
                                             <span style="white-space: nowrap;">(Code | Desc | Date)</span></th>
                                         <th style="white-space: nowrap;">Start Date</th>
-                                        <th style="white-space: nowrap;">Review Date</th>
+                                        <th style="white-space: nowrap;">Last Review Date</th>
                                         <th><span style="white-space: nowrap;">Termination</span>
                                             <br />
                                             <span style="white-space: nowrap;">(Code | Desc | Date)</span></th>
@@ -393,7 +428,7 @@
                                 </asp:BoundField>
                                 <asp:BoundField DataField="Rating" HeaderText="Rating" />
                                 <asp:BoundField DataField="Location" HeaderText="Location" />
-                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" />
+                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible ="false" />
                                 <asp:BoundField DataField="Comment" HeaderText="Comment" />
                                 <asp:TemplateField HeaderText="Actions">
                                     <ItemTemplate>
@@ -456,9 +491,9 @@
                                             <asp:ListItem Text="DECE" Value="DECE" />
                                             <asp:ListItem Text="DECE EVAL YEAR" Value="DECE EVAL YEAR" />
 
-                                            <asp:ListItem Text="LTO" Value="LTO" />
+                                            <%--<asp:ListItem Text="LTO" Value="LTO" />
                                             <asp:ListItem Text="LTO EVAL YEAR" Value="LTO EVAL YEAR" />
-                                            <asp:ListItem Text="TCHRLAYOFF" Value="TCHRLAYOFF" />
+                                            <asp:ListItem Text="TCHRLAYOFF" Value="TCHRLAYOFF" />--%>
                                         </asp:DropDownList>
                                         <asp:RequiredFieldValidator ID="rfv_ddlCategory" runat="server" ControlToValidate="ddlCategory"
                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
@@ -488,7 +523,7 @@
                                             ValidationExpression="^(19|20)\d{2}$"
                                             ErrorMessage="Please enter a valid 4-digit year (e.g., 2025)."
                                             ForeColor="Red"
-                                            Display="Dynamic" 
+                                            Display="Dynamic"
                                             ValidationGroup="submit" />
                                     </asp:TableCell>
                                     <asp:TableCell>
@@ -518,7 +553,7 @@
                                             ValidationExpression="^(19|20)\d{2}$"
                                             ErrorMessage="Please enter a valid 4-digit year (e.g., 2025)."
                                             ForeColor="Red"
-                                            Display="Dynamic" 
+                                            Display="Dynamic"
                                             ValidationGroup="submit" />
                                     </asp:TableCell>
                                 </asp:TableRow>
@@ -572,12 +607,13 @@
                                     <asp:TableCell>
                                         <asp:DropDownList ID="ddlRating" runat="server" CssClass="form-control">
                                             <asp:ListItem Text="-- Select Rating --" Value="" />
-                                            <asp:ListItem Text="EXEMPLARY" Value="EXEMPLARY" />
+                                            <%-- <asp:ListItem Text="EXEMPLARY" Value="EXEMPLARY" />
                                             <asp:ListItem Text="GOOD" Value="GOOD" />
-                                            <asp:ListItem Text="PRE TPA" Value="PRE TPA" />
-                                            <asp:ListItem Text="DEVELOPMENT NEEDED" Value="DEVELOPMENT NEEDED" />
+                                            <asp:ListItem Text="PRE TPA" Value="PRE TPA" />--%>
+
                                             <asp:ListItem Text="SATISFACTORY" Value="SATISFACTORY" />
                                             <asp:ListItem Text="UNSATISFACTORY" Value="UNSATISFACTORY" />
+                                            <asp:ListItem Text="DEVELOPMENT NEEDED" Value="DEVELOPMENT NEEDED" />
                                         </asp:DropDownList>
                                         <%--<asp:RequiredFieldValidator ID="rfv_ddlRating" runat="server" ControlToValidate="ddlRating"
                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
@@ -600,11 +636,11 @@
                                         </asp:RequiredFieldValidator>
                                     </asp:TableCell>
                                     <asp:TableCell>
-                                        <asp:Label ID="lblSuperIntendentId" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Superintendent ID"></asp:Label>
+                                        <asp:Label ID="lblSuperIntendentId" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Superintendent ID" Visible ="false"></asp:Label>
                                     </asp:TableCell>
                                     <asp:TableCell>
-                                        <asp:TextBox ID="txtSuperintendentId" runat="server" CssClass="form-control search_superintent" />
-                                        <asp:TextBox ID="txtSuperintendentName" runat="server" CssClass="form-control" Enabled="false" />
+                                        <asp:TextBox ID="txtSuperintendentId" runat="server" CssClass="form-control search_superintent" Visible ="false" />
+                                        <asp:TextBox ID="txtSuperintendentName" runat="server" CssClass="form-control" Enabled="false" Visible ="false" />
                                         <%--<asp:RequiredFieldValidator ID="rfv_txtSuperintendentId" runat="server" ControlToValidate="txtSuperintendentId"
                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
                                             ValidationGroup="submit">
