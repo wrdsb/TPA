@@ -363,6 +363,7 @@
                                             <span style="white-space: nowrap;">(Code | Desc | Date)</span></th>
                                         <th style="white-space: nowrap;">Start Date</th>
                                         <th style="white-space: nowrap;">Last Review Date</th>
+                                        <th>Next Review Year</th>
                                         <th><span style="white-space: nowrap;">Termination</span>
                                             <br />
                                             <span style="white-space: nowrap;">(Code | Desc | Date)</span></th>
@@ -390,6 +391,8 @@
                                         <asp:Label ID="lbl_startdate" runat="server" Text='<%#Eval("ORIGINAL_START_DATE")%>'></asp:Label></td>
                                     <td>
                                         <asp:Label ID="lbl_reviewdate" runat="server" Text='<%#Eval("REVIEW_DATE")%>'></asp:Label></td>
+                                    <td>
+                                        <asp:Label ID="lbl_nextreviewyear" runat="server" Text='<%#Eval("NEXT_REVIEW_YEAR")%>'></asp:Label></td>
                                     <td>
                                         <asp:Label ID="lbl_termination" runat="server" Text='<%#Eval("TERMINATION")%>'></asp:Label></td>
                                     <td>

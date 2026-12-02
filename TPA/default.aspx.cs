@@ -146,6 +146,7 @@ namespace TPA
                                             )                                                               AS CONTRACT
 			                            , CONVERT(VARCHAR(10), emp.ORIGINAL_START_DATE, 120)                AS ORIGINAL_START_DATE
 			                            , CONVERT(VARCHAR(10), emp.REVIEW_DATE , 120)                       AS REVIEW_DATE
+                                        , YEAR(emp.REVIEW_DATE) + 5                                         AS NEXT_REVIEW_YEAR
 			                            , CONCAT_WS
 											(' | ', 
 											emp.TERMINATION_CODE,                 
