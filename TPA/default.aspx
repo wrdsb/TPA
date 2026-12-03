@@ -280,6 +280,12 @@
             padding: 10px;
             border-radius: 4px;
         }
+
+        .col-date-nowrap {
+            width: 120px !important;
+            min-width: 120px !important;
+            white-space: nowrap !important;
+        }
     </style>
 
 </asp:Content>
@@ -426,13 +432,15 @@
                                 <asp:BoundField DataField="ReviewStartYear" HeaderText="Review Start Year" />
                                 <asp:BoundField DataField="ReviewEndYear" HeaderText="Review End Year" />
                                 <asp:BoundField DataField="ReviewDate" HeaderText="Review Date" DataFormatString="{0:yyyy-MM-dd}">
-                                    <HeaderStyle Width="110px" CssClass="text-nowrap" />
-                                    <ItemStyle Width="110px" CssClass="text-nowrap" />
+                                    <HeaderStyle Wrap="False" CssClass="col-date-nowrap" />
+                                    <ItemStyle Wrap="False" CssClass="col-date-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="Rating" HeaderText="Rating" />
                                 <asp:BoundField DataField="Location" HeaderText="Location" />
                                 <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible ="false" />
                                 <asp:BoundField DataField="Comment" HeaderText="Comment" />
+                                <asp:BoundField DataField="ChangedBy" HeaderText="Modified By" />
+                                <asp:BoundField DataField="ChangedDate" HeaderText="Modified Date" DataFormatString="{0:yyyy-MM-dd}" />
                                 <asp:TemplateField HeaderText="Actions">
                                     <ItemTemplate>
                                         <div style="display: flex; gap: 5px; white-space: nowrap;">

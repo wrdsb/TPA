@@ -631,7 +631,7 @@ namespace TPA
             {
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    string sql = $@" SELECT              T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
+                    string sql = $@" SELECT             T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
                                                         , T.REVIEW_YEAR_START                                               AS ReviewStartYear
                                                         , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
                                                         , T.REVIEW_DATE                                                     AS ReviewDate
@@ -649,6 +649,8 @@ namespace TPA
                                                             , E.SURNAME + ', ' + E.FIRST_NAME COLLATE Latin1_General_CI_AS
                                                             )                                                               AS SuperintendentId
                                                         , T.COMMENT_TEXT                                                    AS Comment   
+                                                        , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
+                                                        , T.CHANGED_DATE                                                    AS ChangedDate
                                                         , T.Id
 
                                     FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T 
