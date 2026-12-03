@@ -856,7 +856,7 @@ namespace TPA
             string rating = ddlRating.SelectedValue;
             string location = txtLocation.Text;
             string comment = txtComment.Text;
-            string addedBy = Session["ein"].ToString();
+            string addedBy = "OPS$"+Session["username"].ToString();
             string superintendentId = txtSuperintendentId.Text;
 
             try
@@ -938,7 +938,7 @@ namespace TPA
             string rating = ddlRating.SelectedValue;
             string location = txtLocation.Text;
             string comment = txtComment.Text;
-            string changedBy = Session["ein"].ToString();
+            string changedBy = "OPS$" + Session["username"].ToString();
             string superintendentId = txtSuperintendentId.Text;
 
             try
