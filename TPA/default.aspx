@@ -448,7 +448,7 @@
                                                 Text="Delete"
                                                 CssClass="btn btn-sm btn-danger"
                                                 CommandArgument='<%# Container.DataItemIndex %>'
-                                                OnClick="btnDelete_Click"
+                                                OnClick="btnDelete_Click" Visible="false"
                                                 OnClientClick="return confirm('Are you sure to delete the appraisal record?');" />
                                         </div>
                                     </ItemTemplate>
