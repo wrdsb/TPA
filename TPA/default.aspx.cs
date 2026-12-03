@@ -650,7 +650,7 @@ namespace TPA
                                                             )                                                               AS SuperintendentId
                                                         , T.COMMENT_TEXT                                                    AS Comment   
                                                         , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
-                                                        , T.CHANGED_DATE                                                    AS ChangedDate
+                                                        , NULLIF(CONVERT(DATE, T.CHANGED_DATE), '1900-01-01')               AS ChangedDate
                                                         , T.Id
 
                                     FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T 
