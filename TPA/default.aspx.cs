@@ -383,10 +383,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM                ec_employee 
-                                    WHERE               surname LIKE  @p + '%'  OR known_as LIKE @p + '%'
-                                    ORDER BY            surname, first_name";
+                    string sql = @" SELECT DISTINCT     e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM                ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE               (e.surname LIKE  @p + '%'  OR e.known_as LIKE @p + '%')
+                                    AND                 v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND                 v.home_loc_ind = 'Y'
+                                    ORDER BY            e.surname, e.first_name";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
@@ -439,10 +441,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM                ec_employee 
-                                    WHERE               first_name LIKE  @p + '%' OR known_as_first LIKE @p + '%'
-                                    ORDER BY            first_name, surname ";
+                    string sql = @" SELECT DISTINCT     e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM                ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE               (e.first_name LIKE  @p + '%' OR e.known_as_first LIKE @p + '%')
+                                    AND                 v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND                 v.home_loc_ind = 'Y'
+                                    ORDER BY            e.first_name, e.surname ";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
@@ -497,10 +501,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM            ec_employee 
-                                    WHERE           employee_id LIKE  @p + '%' 
-                                    ORDER BY        employee_id DESC ";
+                    string sql = @" SELECT DISTINCT e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM            ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE           e.employee_id LIKE  @p + '%' 
+                                    AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND             v.home_loc_ind = 'Y'
+                                    ORDER BY        e.employee_id DESC ";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
