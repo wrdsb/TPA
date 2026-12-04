@@ -281,6 +281,15 @@
             border-radius: 4px;
         }
 
+        /* Red style for delete mode */
+        .announcement-delete {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
         .col-date-nowrap {
             width: 120px !important;
             min-width: 120px !important;
@@ -453,11 +462,12 @@
                                                 OnClick="btnEdit_Click" />
                                             <asp:LinkButton ID="btnDelete"
                                                 runat="server"
+                                                CommandName="DeleteRecord"
                                                 Text="Delete"
                                                 CssClass="btn btn-sm btn-danger"
                                                 CommandArgument='<%# Container.DataItemIndex %>'
-                                                OnClick="btnDelete_Click" Visible="false"
-                                                OnClientClick="return confirm('Are you sure to delete the appraisal record?');" />
+                                                OnClick="btnDelete_Click" 
+                                                 />
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>

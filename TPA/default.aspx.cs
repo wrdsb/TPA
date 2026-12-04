@@ -504,7 +504,7 @@ namespace TPA
                     string sql = @" SELECT DISTINCT e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
                                     FROM            ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
                                     WHERE           e.employee_id LIKE  @p + '%' 
-                                    AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    --AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
                                     AND             v.home_loc_ind = 'Y'
                                     ORDER BY        e.employee_id DESC ";
 
@@ -697,7 +697,7 @@ namespace TPA
         {
 
             // Reset control values in server code if needed
-            ClearFormFields();
+            ClearFormFields(false);
             div_appraisalAlert.Attributes["class"] = "announcement-modify";
             lblFormTitle.Text = "Please Modify Appraisal";
             btnSave.CssClass = "btn btn-warning";
@@ -798,15 +798,136 @@ namespace TPA
 
         protected void btnDelete_Click(object sender, EventArgs e)
         {
-            pnlRecordForm.Visible = false;
-            appraisalRecordsGrid.SelectedIndex = -1;
+            // Reset control values in server code if needed
+            ClearFormFields(true);
+            div_appraisalAlert.Attributes["class"] = "announcement-delete";
+            lblFormTitle.Text = "Please provide reason for deletion";
+            btnSave.CssClass = "btn btn-sm btn-danger";
+            btnSave.Text = "Delete";
+            hfRecordId.Value = "-1";
+            pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = true;
+
+
+            scrollToBottom();
 
             LinkButton btn = (LinkButton)sender;
+
             int rowIndex = Convert.ToInt32(btn.CommandArgument);
 
             try
             {
-                int id = Convert.ToInt32(appraisalRecordsGrid.DataKeys[rowIndex].Value);
+                string empId = Session["empId_text"].ToString();
+                string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
+                var Id = appraisalRecordsGrid.DataKeys[rowIndex].Value;
+                Session["Id"] = Id;
+
+                // Use this id to retrieve the row from the database
+                string sql = $@" SELECT              T.CONTRACT_CATEGORY                         AS CONTRACT_CATEGORY
+                                                    , T.REVIEW_YEAR_START                       AS REVIEW_YEAR_START
+                                                    , T.REVIEW_YEAR_END                         AS REVIEW_YEAR_END
+                                                    , FORMAT(T.REVIEW_DATE, 'yyyy-MM-dd')       AS REVIEW_DATE
+                                                    , T.RATING                                  AS RATING
+                                                    , T.LOCATION_CODE                           AS LOCATION_CODE
+                                                    , L.DESCRIPTION_ABBR                        AS LOC_DESCRIPTION_ABBR
+                                                    , T.COMMENT_TEXT                            AS COMMENT_TEXT
+                                                    , TRIM(T.SUPERINTENDENT_ID)                 AS SUPERINTENDENT_ID
+                                                    , E.SURNAME + ', ' + E.FIRST_NAME           AS SUPERINTENDENT_NAME
+                                FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
+                                WHERE               T.Id = @Id AND T.EMPLOYEE_ID = @empId";
+                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    {
+                        cmd.Parameters.AddWithValue("@Id", Id);
+                        cmd.Parameters.AddWithValue("@empId", empId);
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                while (reader.Read())
+                                {
+                                    var categoryValue = reader["CONTRACT_CATEGORY"].ToString();
+                                    // Verify the item actually exists in the dropdown before selecting it
+                                    if (ddlCategory.Items.FindByValue(categoryValue) != null)
+                                    {
+                                        ddlCategory.SelectedValue = categoryValue;
+                                    }
+                                    else
+                                    {
+                                        ddlCategory.SelectedIndex = 0; // Fallback to default/first item (e.g., "--Select--")
+                                    }
+                                    txtReviewStartYear.Text = reader["REVIEW_YEAR_START"].ToString();
+                                    txtReviewEndYear.Text = reader["REVIEW_YEAR_END"].ToString();
+                                    txtReviewDate.Text = reader["REVIEW_DATE"].ToString();
+                                    var ratingValue = reader["RATING"].ToString();
+                                    // Verify the item actually exists in the dropdown before selecting it
+                                    if (ddlRating.Items.FindByValue(ratingValue) != null)
+                                    {
+                                        ddlRating.SelectedValue = ratingValue;
+                                    }
+                                    else
+                                    {
+                                        ddlRating.SelectedIndex = 0; // Fallback to default/first item (e.g., "--Select--")
+                                    }
+                                    txtLocation.Text = reader["LOCATION_CODE"].ToString();
+                                    txtLocDesc.Text = reader["LOC_DESCRIPTION_ABBR"].ToString();
+                                    txtComment.Text = reader["COMMENT_TEXT"].ToString();
+                                    txtSuperintendentId.Text = reader["SUPERINTENDENT_ID"].ToString();
+                                    txtSuperintendentName.Text = reader["SUPERINTENDENT_NAME"].ToString();
+
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
+            }
+        }
+        protected void btnSave_Click(object sender, EventArgs e)
+        {
+            if (hfRecordId.Value == "0")
+            {
+                addAppraisalRecord();
+                BindGrid(Session["empId_text"].ToString());
+                pnlRecordForm.Visible = false;
+                appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#d4edda");
+                appraisalRecordsGrid.SelectedIndex = 0;
+            }
+            else if(hfRecordId.Value == "-1")
+            {
+                deleteAppraisalRecord();
+            }
+            else
+            {
+                updateAppraisalRecord();
+                BindGrid(Session["empId_text"].ToString());
+                pnlRecordForm.Visible = false;
+                //appraisalRecordsGrid.SelectedIndex = -1;
+
+            }
+        }
+        void deleteAppraisalRecord()
+        {
+            pnlRecordForm.Visible = false;
+            appraisalRecordsGrid.SelectedIndex = -1;
+
+            try
+            {
+                int id = Convert.ToInt32(Session["Id"]);
 
                 string sql = @"DELETE FROM [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] WHERE Id = @Id";
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
@@ -822,7 +943,7 @@ namespace TPA
                 BindGrid(Session["empId_text"].ToString());
 
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
                 ScriptManager.RegisterStartupScript(
@@ -832,26 +953,6 @@ namespace TPA
                     $"alert('Error: {safeMessage}');",
                     true
                 );
-            }
-
-        }
-        protected void btnSave_Click(object sender, EventArgs e)
-        {
-            if (hfRecordId.Value == "0")
-            {
-                addAppraisalRecord();
-                BindGrid(Session["empId_text"].ToString());
-                pnlRecordForm.Visible = false;
-                appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#d4edda");
-                appraisalRecordsGrid.SelectedIndex = 0;
-            }
-            else
-            {
-                updateAppraisalRecord();
-                BindGrid(Session["empId_text"].ToString());
-                pnlRecordForm.Visible = false;
-                //appraisalRecordsGrid.SelectedIndex = -1;
-
             }
         }
         void addAppraisalRecord()
@@ -1000,7 +1101,7 @@ namespace TPA
         protected void btnAdd_Click(object sender, EventArgs e)
         {
             // Reset control values in server code if needed
-            ClearFormFields();
+            ClearFormFields(false);
             div_appraisalAlert.Attributes["class"] = "announcement";
             lblFormTitle.Text = "Please Submit New Appraisal";
             btnSave.Attributes["class"] = "btn btn-success";
@@ -1038,7 +1139,7 @@ namespace TPA
             ScriptManager.RegisterStartupScript(this, GetType(), "ScrollToBottom", script, true);
         }
         // Helper to reset fields
-        private void ClearFormFields()
+        private void ClearFormFields(bool deleteFlag)
         {
             ddlCategory.SelectedIndex = 0;
             txtReviewStartYear.Text = string.Empty;
@@ -1051,6 +1152,27 @@ namespace TPA
             txtSuperintendentName.Text = string.Empty;
             txtComment.Text = string.Empty;
             appraisalRecordsGrid.SelectedIndex = -1;
+
+            if(deleteFlag)
+            {
+                ddlCategory.Enabled = false;
+                txtReviewStartYear.Enabled = false;
+                txtReviewEndYear.Enabled = false;
+                txtReviewDate.Enabled = false;
+                ddlRating.Enabled = false;
+                txtLocation.Enabled = false;
+             
+            }
+            else
+            {
+                ddlCategory.Enabled = true;
+                txtReviewStartYear.Enabled = true;
+                txtReviewEndYear.Enabled = true;
+                txtReviewDate.Enabled = true;
+                ddlRating.Enabled = true;
+                txtLocation.Enabled = true;
+
+            }
         }
 
         protected void btnCancel_Click(object sender, EventArgs e)
@@ -1066,6 +1188,13 @@ namespace TPA
                 int rowIndex = Convert.ToInt32(e.CommandArgument);
                 appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#FFF3CD");
 
+                // Sets SelectedIndex to highlight the row using SelectedRowStyle
+                appraisalRecordsGrid.SelectedIndex = rowIndex;
+            }
+            if (e.CommandName == "DeleteRecord")
+            {
+                int rowIndex = Convert.ToInt32(e.CommandArgument);
+                appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#F8D7DA");
                 // Sets SelectedIndex to highlight the row using SelectedRowStyle
                 appraisalRecordsGrid.SelectedIndex = rowIndex;
             }
