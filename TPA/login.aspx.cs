@@ -64,7 +64,7 @@ namespace TPA
                 try
                 {
                     string query = "";
-                    query = string.Format("SELECT username, employee_id, surname, first_name, email_address FROM hd_wrdsb_employee_view WHERE email_address='{0}' AND home_loc_ind='Y' AND activity_code IN ('ACTIVE')", email);
+                    query = string.Format("SELECT username, employee_id, surname, first_name, email_address, emp_group_code FROM hd_wrdsb_employee_view WHERE email_address='{0}' AND home_loc_ind='Y' AND activity_code IN ('ACTIVE')", email);
                     string connString = ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString;
                     SqlConnection con = new SqlConnection(connString);
                     //Loggers.Log("ConnectionString ....." + connString);
@@ -83,6 +83,7 @@ namespace TPA
                             Session["firstname"] = reader["first_name"].ToString().Trim();
                             Session["email"] = reader["email_address"].ToString().ToLower().Trim();
                             Session["username"] = reader["username"].ToString().Trim();
+                            Session["emp_group_code"] = reader["emp_group_code"].ToString().Trim();
                         }
                     }
                     else
