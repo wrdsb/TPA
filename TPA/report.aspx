@@ -18,7 +18,7 @@
                         <asp:Table runat="server">
                             <asp:TableRow>
                                 <asp:TableCell>
-                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/DECE%20Performace%20Appraisal">DECE Performance Appraisal</a>                              
+                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/DECE%20Performance%20Appraisal">DECE Performance Appraisal</a>                              
                                 </asp:TableCell>
                                 <asp:TableCell>
                                      <a href="http://ec-hr-dbt/Reports/report/HR/TPA/LTO%20Performance%20Appraisal">LTO Performance Appraisal</a>
@@ -30,7 +30,7 @@
                                     <a href="http://ec-hr-dbt/Reports/report/HR/TPA/NTIP_TO_OCT_file">NTIP TO OCT File</a>                                  
                                 </asp:TableCell>
                                 <asp:TableCell>
-                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/Teacher%20Performace%20Appraisal">Teacher Performance Appraisal</a>                                  
+                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/Teacher%20Performance%20Appraisal">Teacher Performance Appraisal</a>                                  
                                 </asp:TableCell>
                             </asp:TableRow>
                             <asp:TableRow>
