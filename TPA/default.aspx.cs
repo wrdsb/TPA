@@ -798,6 +798,16 @@ namespace TPA
 
         protected void btnDelete_Click(object sender, EventArgs e)
         {
+
+            string groupCode = Session["emp_group_code"]?.ToString().Trim();
+            var allowedGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "6001" };
+
+            if (string.IsNullOrEmpty(groupCode) || !allowedGroups.Contains(groupCode))
+            {
+                return; // Block unauthorized deletion
+            }
+
+
             // Reset control values in server code if needed
             ClearFormFields(true);
             div_appraisalAlert.Attributes["class"] = "announcement-delete";
@@ -1279,6 +1289,32 @@ namespace TPA
                 appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#F8D7DA");
                 // Sets SelectedIndex to highlight the row using SelectedRowStyle
                 appraisalRecordsGrid.SelectedIndex = rowIndex;
+            }
+        }
+
+        protected void appraisalRecordsGrid_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType == DataControlRowType.DataRow)
+            {
+                LinkButton btnDelete = (LinkButton)e.Row.FindControl("btnDelete");
+                if (btnDelete != null)
+                {
+                    string groupCode = Session["emp_group_code"]?.ToString().Trim();
+
+                    // the exact group codes that should be allowed to delete
+                    var allowedGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        "6001"
+                
+                    };
+
+                    if (string.IsNullOrEmpty(groupCode) || !allowedGroups.Contains(groupCode))
+                    {
+                        btnDelete.Enabled = false;
+                        btnDelete.CssClass += " disabled"; // Visually dims button and blocks Bootstrap click
+                        
+                    }
+                }
             }
         }
     }

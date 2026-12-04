@@ -432,7 +432,8 @@
                     <fieldset id="fd_appraisalDetails" runat="server">
                         <legend>Appraisal Details</legend>
 
-                        <asp:GridView ID="appraisalRecordsGrid" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered" OnRowCommand="appraisalRecordsGrid_RowCommand">
+                        <asp:GridView ID="appraisalRecordsGrid" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered" OnRowCommand="appraisalRecordsGrid_RowCommand"
+                            OnRowDataBound="appraisalRecordsGrid_RowDataBound" >
 
                             <SelectedRowStyle BackColor="#FFF3CD" ForeColor="#856404" Font-Bold="true" />
 
