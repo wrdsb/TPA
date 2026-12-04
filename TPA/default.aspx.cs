@@ -927,19 +927,101 @@ namespace TPA
 
             try
             {
-                int id = Convert.ToInt32(Session["Id"]);
 
-                string sql = @"DELETE FROM [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] WHERE Id = @Id";
-                using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
+
+                //string sql = @"DELETE FROM [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] WHERE Id = @Id";
+                //using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
+                //{
+                //    using (SqlCommand cmd = new SqlCommand(sql, con))
+                //    {
+                //        cmd.Parameters.AddWithValue("@Id", id);
+                //        con.Open();
+                //        cmd.ExecuteNonQuery();
+                //        con.Close();
+                //    }
+                //}
+
+
+                int id = Convert.ToInt32(Session["Id"]);
+                string deleteReason = txtComment.Text.Trim();
+                string currentUser = Session["username"].ToString();  // Or your session username variable
+
+                string connStr = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
+
+                string sql = @"
+                DELETE FROM [IPDBA].[HD_TEACHER_EVAL_RESULT]
+                OUTPUT 
+                    DELETED.[Id],
+                    DELETED.[EMPLOYEE_ID],
+                    DELETED.[CONTRACT_CATEGORY],
+                    DELETED.[REVIEW_YEAR_START],
+                    DELETED.[REVIEW_YEAR_END],
+                    DELETED.[REVIEW_DATE],
+                    DELETED.[RATING],
+                    DELETED.[LOCATION_CODE],
+                    DELETED.[NEXT_REVIEW_YEAR_START],
+                    DELETED.[NEXT_REVIEW_YEAR_END],
+                    DELETED.[COMMENT_TEXT],
+                    DELETED.[ADDED_BY],
+                    DELETED.[ADDED_DATE],
+                    DELETED.[CHANGED_BY],
+                    DELETED.[CHANGED_DATE],
+                    DELETED.[SUPERINTENDENT_ID],
+                    @DeletedComment,
+                    @DeletedBy,
+                    SYSDATETIME()
+                INTO [IPDBA].[HD_TEACHER_EVAL_RESULT_DELETED]
+                (
+                    [Id],
+                    [EMPLOYEE_ID],
+                    [CONTRACT_CATEGORY],
+                    [REVIEW_YEAR_START],
+                    [REVIEW_YEAR_END],
+                    [REVIEW_DATE],
+                    [RATING],
+                    [LOCATION_CODE],
+                    [NEXT_REVIEW_YEAR_START],
+                    [NEXT_REVIEW_YEAR_END],
+                    [COMMENT_TEXT],
+                    [ADDED_BY],
+                    [ADDED_DATE],
+                    [CHANGED_BY],
+                    [CHANGED_DATE],
+                    [SUPERINTENDENT_ID],
+                    [DELETED_COMMENT],
+                    [DELETED_BY],
+                    [DELETED_DATE]
+                )
+                WHERE [Id] = @Id;";
+
+                using (SqlConnection conn = new SqlConnection(connStr))
                 {
-                    using (SqlCommand cmd = new SqlCommand(sql, con))
+                    conn.Open();
+                    using (SqlTransaction transaction = conn.BeginTransaction())
                     {
-                        cmd.Parameters.AddWithValue("@Id", id);
-                        con.Open();
-                        cmd.ExecuteNonQuery();
-                        con.Close();
+                        try
+                        {
+                            using (SqlCommand cmd = new SqlCommand(sql, conn, transaction))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                                cmd.Parameters.Add("@DeletedComment", SqlDbType.VarChar, 500).Value = deleteReason;
+                                cmd.Parameters.Add("@DeletedBy", SqlDbType.VarChar, 30).Value = currentUser;
+
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            transaction.Commit();
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
                     }
                 }
+
+
                 BindGrid(Session["empId_text"].ToString());
 
             }
