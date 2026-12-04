@@ -504,7 +504,7 @@ namespace TPA
                     string sql = @" SELECT DISTINCT e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
                                     FROM            ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
                                     WHERE           e.employee_id LIKE  @p + '%' 
-                                    --AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
                                     AND             v.home_loc_ind = 'Y'
                                     ORDER BY        e.employee_id DESC ";
 
