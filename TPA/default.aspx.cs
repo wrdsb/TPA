@@ -698,6 +698,8 @@ namespace TPA
             btnSave.Text = "Modify";
             hfRecordId.Value = "1";
             pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = true;
+
 
             scrollToBottom();
 
@@ -1010,6 +1012,7 @@ namespace TPA
             txtReviewDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
 
             pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = false;
 
             scrollToBottom();
         }

@@ -666,10 +666,10 @@
                                     </asp:TableCell>
                                     <asp:TableCell ColumnSpan="3">
                                         <asp:TextBox ID="txtComment" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control" />
-                                        <%--<asp:RequiredFieldValidator ID="rfv_txtComment" runat="server" ControlToValidate="txtComment"
+                                        <asp:RequiredFieldValidator ID="rfv_txtComment" runat="server" ControlToValidate="txtComment"
                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
                                             ValidationGroup="submit">
-                                        </asp:RequiredFieldValidator>--%>
+                                        </asp:RequiredFieldValidator>
                                     </asp:TableCell>
                                 </asp:TableRow>
 
