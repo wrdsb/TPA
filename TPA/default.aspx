@@ -684,6 +684,19 @@
                                     </asp:TableCell>
                                 </asp:TableRow>
 
+                                <asp:TableRow>
+                                     <asp:TableCell>
+                                         <asp:Label ID="lblReasonForDeletion" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Reason for Deletion"></asp:Label>
+                                     </asp:TableCell>
+                                     <asp:TableCell ColumnSpan="3">
+                                         <asp:TextBox ID="txtReasonForDeletion" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control" />
+                                         <asp:RequiredFieldValidator ID="rfvReasonForDeletion" runat="server" ControlToValidate="txtReasonForDeletion"
+                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
+                                             ValidationGroup="submit">
+                                         </asp:RequiredFieldValidator>
+                                     </asp:TableCell>
+                                </asp:TableRow>
+
 
                                 <asp:TableFooterRow>
                                     <asp:TableCell>

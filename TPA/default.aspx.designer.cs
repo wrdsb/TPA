@@ -483,6 +483,33 @@ namespace TPA
         protected global::System.Web.UI.WebControls.RequiredFieldValidator rfv_txtComment;
 
         /// <summary>
+        /// lblReasonForDeletion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblReasonForDeletion;
+
+        /// <summary>
+        /// txtReasonForDeletion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.TextBox txtReasonForDeletion;
+
+        /// <summary>
+        /// rfvReasonForDeletion control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.RequiredFieldValidator rfvReasonForDeletion;
+
+        /// <summary>
         /// btnCancel control.
         /// </summary>
         /// <remarks>

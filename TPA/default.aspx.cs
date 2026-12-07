@@ -816,7 +816,7 @@ namespace TPA
             btnSave.Text = "Delete";
             hfRecordId.Value = "-1";
             pnlRecordForm.Visible = true; // Displays the form on page
-            rfv_txtComment.Enabled = true;
+            rfv_txtComment.Enabled = false;
 
 
             scrollToBottom();
@@ -953,7 +953,7 @@ namespace TPA
 
 
                 int id = Convert.ToInt32(Session["Id"]);
-                string deleteReason = txtComment.Text.Trim();
+                string deleteReason = txtReasonForDeletion.Text.Trim();
                 string currentUser = Session["username"].ToString();  // Or your session username variable
 
                 string connStr = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
@@ -1244,8 +1244,9 @@ namespace TPA
             txtSuperintendentName.Text = string.Empty;
             txtComment.Text = string.Empty;
             appraisalRecordsGrid.SelectedIndex = -1;
+            
 
-            if(deleteFlag)
+            if (deleteFlag)
             {
                 ddlCategory.Enabled = false;
                 txtReviewStartYear.Enabled = false;
@@ -1253,7 +1254,14 @@ namespace TPA
                 txtReviewDate.Enabled = false;
                 ddlRating.Enabled = false;
                 txtLocation.Enabled = false;
-             
+                txtComment.Enabled = false;
+
+                lblReasonForDeletion.Visible = true;
+                txtReasonForDeletion.Visible = true;
+                rfvReasonForDeletion.Enabled = true;
+                txtReasonForDeletion.Text = string.Empty;
+
+
             }
             else
             {
@@ -1263,6 +1271,13 @@ namespace TPA
                 txtReviewDate.Enabled = true;
                 ddlRating.Enabled = true;
                 txtLocation.Enabled = true;
+                txtComment.Enabled = true;
+
+                lblReasonForDeletion.Visible = false;
+                txtReasonForDeletion.Visible = false;
+                rfvReasonForDeletion.Enabled = false;
+
+             
 
             }
         }
@@ -1310,8 +1325,10 @@ namespace TPA
 
                     if (string.IsNullOrEmpty(groupCode) || !allowedGroups.Contains(groupCode))
                     {
-                        btnDelete.Enabled = false;
-                        btnDelete.CssClass += " disabled"; // Visually dims button and blocks Bootstrap click
+                       // btnDelete.Enabled = false;
+                       // btnDelete.CssClass += " disabled"; // Visually dims button and blocks Bootstrap click
+                        btnDelete.Visible = false;
+                        
                         
                     }
                 }
