@@ -295,6 +295,17 @@
             min-width: 120px !important;
             white-space: nowrap !important;
         }
+        .compact-grid th,
+        .compact-grid td {
+            font-size: 12.5px; /* Adjust to 11px or 12.5px as needed */
+            padding: 6px 8px; /* Optional: slightly tighter cell padding to match smaller text */
+            vertical-align: middle;
+        }
+
+        /* Keep the muted Added/Modified text slightly smaller than the main row text */
+        .compact-grid .small {
+            font-size: 11.5px;
+        }
     </style>
 
 </asp:Content>
@@ -432,7 +443,7 @@
                     <fieldset id="fd_appraisalDetails" runat="server">
                         <legend>Appraisal Details</legend>
 
-                        <asp:GridView ID="appraisalRecordsGrid" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered" OnRowCommand="appraisalRecordsGrid_RowCommand"
+                        <asp:GridView ID="appraisalRecordsGrid" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid" OnRowCommand="appraisalRecordsGrid_RowCommand"
                             OnRowDataBound="appraisalRecordsGrid_RowDataBound" >
 
                             <SelectedRowStyle BackColor="#FFF3CD" ForeColor="#856404" Font-Bold="true" />
