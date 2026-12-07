@@ -642,12 +642,10 @@ namespace TPA
                                                         , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
                                                         , T.REVIEW_DATE                                                     AS ReviewDate
                                                         , T.RATING                                                          AS Rating
-                                                        , CONCAT_WS
-                                                            ( 
-                                                            ' - ' 
-                                                            , T.LOCATION_CODE                                                          
-                                                            , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS
-                                                            )                                                               AS Location                                                
+                                                        
+                                                         , T.LOCATION_CODE                                                  AS Location                                              
+                                                         , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS                  AS LocDesc
+                                                                                                                                                                        
                                                         , CONCAT_WS
                                                             (
                                                             ' - '
@@ -655,6 +653,8 @@ namespace TPA
                                                             , E.SURNAME + ', ' + E.FIRST_NAME COLLATE Latin1_General_CI_AS
                                                             )                                                               AS SuperintendentId
                                                         , T.COMMENT_TEXT                                                    AS Comment   
+                                                        , SUBSTRING(T.ADDED_BY, 5, LEN(T.ADDED_BY))                         AS AddedBy
+                                                        , NULLIF(CONVERT(DATE, T.ADDED_DATE), '1900-01-01')                 AS AddedDate
                                                         , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
                                                         , NULLIF(CONVERT(DATE, T.CHANGED_DATE), '1900-01-01')               AS ChangedDate
                                                         , T.Id

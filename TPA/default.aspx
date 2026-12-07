@@ -446,11 +446,30 @@
                                     <ItemStyle Wrap="False" CssClass="col-date-nowrap" />
                                 </asp:BoundField>
                                 <asp:BoundField DataField="Rating" HeaderText="Rating" />
-                                <asp:BoundField DataField="Location" HeaderText="Location" />
+                                <%--<asp:BoundField DataField="Location" HeaderText="Location" />--%>
+                                 <asp:TemplateField HeaderText="Location">
+                                    <ItemTemplate>
+                                      <div><%# Eval("Location") %></div>
+                                      <div class="text-muted small"><%# Eval("LocDesc") %></div>                                   
+                                  </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible ="false" />
                                 <asp:BoundField DataField="Comment" HeaderText="Comment" />
-                                <asp:BoundField DataField="ChangedBy" HeaderText="Modified By" />
-                                <asp:BoundField DataField="ChangedDate" HeaderText="Modified Date" DataFormatString="{0:yyyy-MM-dd}" />
+                                <%--<asp:BoundField DataField="ChangedBy" HeaderText="Modified By" />
+                                <asp:BoundField DataField="ChangedDate" HeaderText="Modified Date" DataFormatString="{0:yyyy-MM-dd}" />--%>
+                                <asp:TemplateField HeaderText="Added">
+                                   <ItemTemplate>
+                                       <div><%# Eval("AddedBy") %></div>
+                                       <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>                                   
+                                   </ItemTemplate>
+                               </asp:TemplateField>
+  
+                              <asp:TemplateField HeaderText="Modified">
+                                  <ItemTemplate>
+                                      <div><%# Eval("ChangedBy") %></div>
+                                      <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>                                   
+                                  </ItemTemplate>
+                              </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Actions">
                                     <ItemTemplate>
                                         <div style="display: flex; gap: 5px; white-space: nowrap;">
