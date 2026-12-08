@@ -66,7 +66,7 @@ namespace TPA
                 pnlRecordForm.Visible = false;
             pnl_employee.Visible = true;
             pnl_appraisal.Visible = true;
-
+            pnl_delete.Visible = true;
             if (!GenerateQuery())
             {
                 return;
@@ -262,6 +262,7 @@ namespace TPA
             clearSessionValues();
             pnl_employee.Visible = false;
             pnl_appraisal.Visible = false;
+            pnl_delete.Visible = false;
             Response.Redirect("default.aspx");
         }
 
@@ -1098,6 +1099,7 @@ namespace TPA
 
 
                 BindGrid(Session["empId_text"].ToString());
+                LoadDeletedAppraisalRecords(Session["empId_text"].ToString());
 
             }
             catch (Exception ex)

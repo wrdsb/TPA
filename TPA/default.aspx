@@ -748,58 +748,59 @@
 
         <div class="row">
             <div class="col-md-12" style="min-height: 200px;">
+                <asp:Panel runat="server" ID="pnl_delete" Visible ="false">
+                    <fieldset id="Fd_DeleteAppraisalRec" runat="server">
+                        <legend>Deleted Appraisal Records</legend>
+                        <asp:Panel ID="Panel_DeleteAppraisalRec" runat="server">
+                            <asp:GridView ID="GridView_DeleteAppraisalRec" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid">
+                                <Columns>
+                                    <asp:BoundField DataField="EvaluationCategory" HeaderText="Evaluation Category" />
+                                    <asp:BoundField DataField="ReviewStartYear" HeaderText="Review Start Year" />
+                                    <asp:BoundField DataField="ReviewEndYear" HeaderText="Review End Year" />
+                                    <asp:BoundField DataField="ReviewDate" HeaderText="Review Date" DataFormatString="{0:yyyy-MM-dd}">
+                                        <HeaderStyle Wrap="False" CssClass="col-date-nowrap" />
+                                        <ItemStyle Wrap="False" CssClass="col-date-nowrap" />
+                                    </asp:BoundField>
+                                    <asp:BoundField DataField="Rating" HeaderText="Rating" />
 
-                <fieldset id="Fd_DeleteAppraisalRec" runat="server">
-                    <legend>Deleted Appraisal Records</legend>
-                    <asp:Panel ID="Panel_DeleteAppraisalRec"  runat="server">
-                        <asp:GridView ID="GridView_DeleteAppraisalRec" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid">
-                            <Columns>
-                                <asp:BoundField DataField="EvaluationCategory" HeaderText="Evaluation Category" />
-                                <asp:BoundField DataField="ReviewStartYear" HeaderText="Review Start Year" />
-                                <asp:BoundField DataField="ReviewEndYear" HeaderText="Review End Year" />
-                                <asp:BoundField DataField="ReviewDate" HeaderText="Review Date" DataFormatString="{0:yyyy-MM-dd}">
-                                    <HeaderStyle Wrap="False" CssClass="col-date-nowrap" />
-                                    <ItemStyle Wrap="False" CssClass="col-date-nowrap" />
-                                </asp:BoundField>
-                                <asp:BoundField DataField="Rating" HeaderText="Rating" />
+                                    <asp:TemplateField HeaderText="Location">
+                                        <ItemTemplate>
+                                            <div><%# Eval("Location") %></div>
+                                            <div class="text-muted small"><%# Eval("LocDesc") %></div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
+                                    <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible="false" />
+                                    <asp:BoundField DataField="Comment" HeaderText="Comment" />
 
-                                <asp:TemplateField HeaderText="Location">
-                                    <ItemTemplate>
-                                        <div><%# Eval("Location") %></div>
-                                        <div class="text-muted small"><%# Eval("LocDesc") %></div>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
-                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible="false" />
-                                <asp:BoundField DataField="Comment" HeaderText="Comment" />
+                                    <asp:TemplateField HeaderText="Added">
+                                        <ItemTemplate>
+                                            <div><%# Eval("AddedBy") %></div>
+                                            <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Added">
-                                    <ItemTemplate>
-                                        <div><%# Eval("AddedBy") %></div>
-                                        <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Modified">
+                                        <ItemTemplate>
+                                            <div><%# Eval("ChangedBy") %></div>
+                                            <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Modified">
-                                    <ItemTemplate>
-                                        <div><%# Eval("ChangedBy") %></div>
-                                        <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
+                                    <asp:TemplateField HeaderText="Deleted">
+                                        <ItemTemplate>
+                                            <div><%# Eval("DeletedBy") %></div>
+                                            <div class="text-muted small"><%# Eval("DeletedDate", "{0:yyyy-MM-dd}") %></div>
+                                        </ItemTemplate>
+                                    </asp:TemplateField>
 
-                                <asp:TemplateField HeaderText="Deleted">
-                                    <ItemTemplate>
-                                        <div><%# Eval("DeletedBy") %></div>
-                                        <div class="text-muted small"><%# Eval("DeletedDate", "{0:yyyy-MM-dd}") %></div>
-                                    </ItemTemplate>
-                                </asp:TemplateField>
+                                    <asp:BoundField DataField="DeletedComment" HeaderText="Reason for deletion" />
 
-                                <asp:BoundField DataField="DeletedComment" HeaderText="Reason for deletion" />
-
-                            </Columns>
-                        </asp:GridView>
-                    </asp:Panel>
-                    <br />
-                </fieldset>
+                                </Columns>
+                            </asp:GridView>
+                        </asp:Panel>
+                        <br />
+                    </fieldset>
+                </asp:Panel>
             </div>
         </div>
 
