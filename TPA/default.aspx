@@ -750,7 +750,7 @@
             <div class="col-md-12" style="min-height: 200px;">
                 <asp:Panel runat="server" ID="pnl_delete" Visible ="false">
                     <fieldset id="Fd_DeleteAppraisalRec" runat="server">
-                        <legend>Deleted Appraisal Records</legend>
+                        <legend>Deleted Records</legend>
                         <asp:Panel ID="Panel_DeleteAppraisalRec" runat="server">
                             <asp:GridView ID="GridView_DeleteAppraisalRec" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid">
                                 <Columns>

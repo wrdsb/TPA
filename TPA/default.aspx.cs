@@ -743,6 +743,12 @@ namespace TPA
                 }
                 GridView_DeleteAppraisalRec.DataSource = dt;
                 GridView_DeleteAppraisalRec.DataBind();
+
+                if (GridView_DeleteAppraisalRec.Rows.Count == 0)
+                    pnl_delete.Visible = false;
+                else
+                    pnl_delete.Visible = true;
+                    
             }
             catch (Exception ex)
             {
