@@ -1407,5 +1407,10 @@ namespace TPA
                 }
             }
         }
+
+        protected void linkBtn_delete_Click(object sender, EventArgs e)
+        {
+            Panel_DeleteAppraisalRec.Visible = !Panel_DeleteAppraisalRec.Visible;
+        }
     }
 }
