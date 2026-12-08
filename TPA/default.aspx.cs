@@ -626,6 +626,7 @@ namespace TPA
         {
             BindGrid(empid);
             Session["empId_text"] = empid;
+            LoadDeletedAppraisalRecords(empid);
         }
         void BindGrid(string empId)
         {
@@ -677,6 +678,70 @@ namespace TPA
                 }
                 appraisalRecordsGrid.DataSource = dt;
                 appraisalRecordsGrid.DataBind();
+            }
+            catch (Exception ex)
+            {
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
+            }
+
+
+        }
+
+        void LoadDeletedAppraisalRecords(string empId)
+        {
+            DataTable dt = new DataTable();
+            string connString = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
+            string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    string sql = $@" SELECT             T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
+                                                        , T.REVIEW_YEAR_START                                               AS ReviewStartYear
+                                                        , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
+                                                        , T.REVIEW_DATE                                                     AS ReviewDate
+                                                        , T.RATING                                                          AS Rating
+                                                        
+                                                         , T.LOCATION_CODE                                                  AS Location                                              
+                                                         , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS                  AS LocDesc
+                                                                                                                                                                        
+                                                        
+                                                        , T.COMMENT_TEXT                                                    AS Comment   
+                                                        , SUBSTRING(T.ADDED_BY, 5, LEN(T.ADDED_BY))                         AS AddedBy
+                                                        , NULLIF(CONVERT(DATE, T.ADDED_DATE), '1900-01-01')                 AS AddedDate
+                                                        , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
+                                                        , NULLIF(CONVERT(DATE, T.CHANGED_DATE), '1900-01-01')               AS ChangedDate
+                                                        , T.DELETED_BY                                                      AS DeletedBy
+                                                        , NULLIF(CONVERT(DATE, T.DELETED_DATE), '1900-01-01')               AS DeletedDate
+                                                        , T.DELETED_COMMENT                                                 AS DeletedComment
+            
+                                                        , T.Id
+
+                                    FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT_DELETED] T 
+                                    LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                    WHERE               T.EMPLOYEE_ID =  @EmployeeID
+                                    ORDER BY            T.ADDED_DATE DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@EmployeeID", empId);
+
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dt);
+                        }
+                    }
+                }
+                GridView_DeleteAppraisalRec.DataSource = dt;
+                GridView_DeleteAppraisalRec.DataBind();
             }
             catch (Exception ex)
             {

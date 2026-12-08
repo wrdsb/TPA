@@ -444,7 +444,7 @@
                         <legend>Appraisal Details</legend>
 
                         <asp:GridView ID="appraisalRecordsGrid" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid" OnRowCommand="appraisalRecordsGrid_RowCommand"
-                            OnRowDataBound="appraisalRecordsGrid_RowDataBound" >
+                            OnRowDataBound="appraisalRecordsGrid_RowDataBound">
 
                             <SelectedRowStyle BackColor="#FFF3CD" ForeColor="#856404" Font-Bold="true" />
 
@@ -458,29 +458,29 @@
                                 </asp:BoundField>
                                 <asp:BoundField DataField="Rating" HeaderText="Rating" />
                                 <%--<asp:BoundField DataField="Location" HeaderText="Location" />--%>
-                                 <asp:TemplateField HeaderText="Location">
+                                <asp:TemplateField HeaderText="Location">
                                     <ItemTemplate>
-                                      <div><%# Eval("Location") %></div>
-                                      <div class="text-muted small"><%# Eval("LocDesc") %></div>                                   
-                                  </ItemTemplate>
+                                        <div><%# Eval("Location") %></div>
+                                        <div class="text-muted small"><%# Eval("LocDesc") %></div>
+                                    </ItemTemplate>
                                 </asp:TemplateField>
-                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible ="false" />
+                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible="false" />
                                 <asp:BoundField DataField="Comment" HeaderText="Comment" />
                                 <%--<asp:BoundField DataField="ChangedBy" HeaderText="Modified By" />
                                 <asp:BoundField DataField="ChangedDate" HeaderText="Modified Date" DataFormatString="{0:yyyy-MM-dd}" />--%>
                                 <asp:TemplateField HeaderText="Added">
-                                   <ItemTemplate>
-                                       <div><%# Eval("AddedBy") %></div>
-                                       <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>                                   
-                                   </ItemTemplate>
-                               </asp:TemplateField>
-  
-                              <asp:TemplateField HeaderText="Modified">
-                                  <ItemTemplate>
-                                      <div><%# Eval("ChangedBy") %></div>
-                                      <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>                                   
-                                  </ItemTemplate>
-                              </asp:TemplateField>
+                                    <ItemTemplate>
+                                        <div><%# Eval("AddedBy") %></div>
+                                        <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:TemplateField HeaderText="Modified">
+                                    <ItemTemplate>
+                                        <div><%# Eval("ChangedBy") %></div>
+                                        <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
                                 <asp:TemplateField HeaderText="Actions">
                                     <ItemTemplate>
                                         <div style="display: flex; gap: 5px; white-space: nowrap;">
@@ -497,8 +497,7 @@
                                                 Text="Delete"
                                                 CssClass="btn btn-sm btn-danger"
                                                 CommandArgument='<%# Container.DataItemIndex %>'
-                                                OnClick="btnDelete_Click" 
-                                                 />
+                                                OnClick="btnDelete_Click" />
                                         </div>
                                     </ItemTemplate>
                                 </asp:TemplateField>
@@ -688,11 +687,11 @@
                                         </asp:RequiredFieldValidator>
                                     </asp:TableCell>
                                     <asp:TableCell>
-                                        <asp:Label ID="lblSuperIntendentId" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Superintendent ID" Visible ="false"></asp:Label>
+                                        <asp:Label ID="lblSuperIntendentId" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Superintendent ID" Visible="false"></asp:Label>
                                     </asp:TableCell>
                                     <asp:TableCell>
-                                        <asp:TextBox ID="txtSuperintendentId" runat="server" CssClass="form-control search_superintent" Visible ="false" />
-                                        <asp:TextBox ID="txtSuperintendentName" runat="server" CssClass="form-control" Enabled="false" Visible ="false" />
+                                        <asp:TextBox ID="txtSuperintendentId" runat="server" CssClass="form-control search_superintent" Visible="false" />
+                                        <asp:TextBox ID="txtSuperintendentName" runat="server" CssClass="form-control" Enabled="false" Visible="false" />
                                         <%--<asp:RequiredFieldValidator ID="rfv_txtSuperintendentId" runat="server" ControlToValidate="txtSuperintendentId"
                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
                                             ValidationGroup="submit">
@@ -715,16 +714,16 @@
                                 </asp:TableRow>
 
                                 <asp:TableRow>
-                                     <asp:TableCell>
-                                         <asp:Label ID="lblReasonForDeletion" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Reason for Deletion"></asp:Label>
-                                     </asp:TableCell>
-                                     <asp:TableCell ColumnSpan="3">
-                                         <asp:TextBox ID="txtReasonForDeletion" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control" />
-                                         <asp:RequiredFieldValidator ID="rfvReasonForDeletion" runat="server" ControlToValidate="txtReasonForDeletion"
-                                             Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
-                                             ValidationGroup="submit">
-                                         </asp:RequiredFieldValidator>
-                                     </asp:TableCell>
+                                    <asp:TableCell>
+                                        <asp:Label ID="lblReasonForDeletion" runat="server" Font-Bold="true" ForeColor="GrayText" Text="Reason for Deletion"></asp:Label>
+                                    </asp:TableCell>
+                                    <asp:TableCell ColumnSpan="3">
+                                        <asp:TextBox ID="txtReasonForDeletion" runat="server" TextMode="MultiLine" Rows="3" CssClass="form-control" />
+                                        <asp:RequiredFieldValidator ID="rfvReasonForDeletion" runat="server" ControlToValidate="txtReasonForDeletion"
+                                            Display="Dynamic" Text="Required" ForeColor="Red" ErrorMessage="Required"
+                                            ValidationGroup="submit">
+                                        </asp:RequiredFieldValidator>
+                                    </asp:TableCell>
                                 </asp:TableRow>
 
 
@@ -744,6 +743,67 @@
                 </asp:Panel>
             </div>
         </div>
+
+        <!-- Delete grid -->
+
+        <div class="row">
+            <div class="col-md-12" style="min-height: 200px;">
+
+                <fieldset id="Fd_DeleteAppraisalRec" runat="server">
+                    <legend>Deleted Appraisal Records</legend>
+                    <asp:Panel ID="Panel_DeleteAppraisalRec"  runat="server">
+                        <asp:GridView ID="GridView_DeleteAppraisalRec" runat="server" DataKeyNames="Id" AutoGenerateColumns="False" CssClass="table-responsive table-bordered compact-grid">
+                            <Columns>
+                                <asp:BoundField DataField="EvaluationCategory" HeaderText="Evaluation Category" />
+                                <asp:BoundField DataField="ReviewStartYear" HeaderText="Review Start Year" />
+                                <asp:BoundField DataField="ReviewEndYear" HeaderText="Review End Year" />
+                                <asp:BoundField DataField="ReviewDate" HeaderText="Review Date" DataFormatString="{0:yyyy-MM-dd}">
+                                    <HeaderStyle Wrap="False" CssClass="col-date-nowrap" />
+                                    <ItemStyle Wrap="False" CssClass="col-date-nowrap" />
+                                </asp:BoundField>
+                                <asp:BoundField DataField="Rating" HeaderText="Rating" />
+
+                                <asp:TemplateField HeaderText="Location">
+                                    <ItemTemplate>
+                                        <div><%# Eval("Location") %></div>
+                                        <div class="text-muted small"><%# Eval("LocDesc") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+                                <asp:BoundField DataField="SuperintendentId" HeaderText="Superintendent ID" Visible="false" />
+                                <asp:BoundField DataField="Comment" HeaderText="Comment" />
+
+                                <asp:TemplateField HeaderText="Added">
+                                    <ItemTemplate>
+                                        <div><%# Eval("AddedBy") %></div>
+                                        <div class="text-muted small"><%# Eval("AddedDate", "{0:yyyy-MM-dd}") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:TemplateField HeaderText="Modified">
+                                    <ItemTemplate>
+                                        <div><%# Eval("ChangedBy") %></div>
+                                        <div class="text-muted small"><%# Eval("ChangedDate", "{0:yyyy-MM-dd}") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:TemplateField HeaderText="Deleted">
+                                    <ItemTemplate>
+                                        <div><%# Eval("DeletedBy") %></div>
+                                        <div class="text-muted small"><%# Eval("DeletedDate", "{0:yyyy-MM-dd}") %></div>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
+
+                                <asp:BoundField DataField="DeletedComment" HeaderText="Reason for deletion" />
+
+                            </Columns>
+                        </asp:GridView>
+                    </asp:Panel>
+                    <br />
+                </fieldset>
+            </div>
+        </div>
+
+
     </div>
 
     <asp:SqlDataSource ID="DataSource_search" runat="server" ConnectionString="<%$ ConnectionStrings:SQLDB %>"></asp:SqlDataSource>

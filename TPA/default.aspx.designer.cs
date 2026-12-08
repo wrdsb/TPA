@@ -528,6 +528,33 @@ namespace TPA
         protected global::System.Web.UI.WebControls.Button btnSave;
 
         /// <summary>
+        /// Fd_DeleteAppraisalRec control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl Fd_DeleteAppraisalRec;
+
+        /// <summary>
+        /// Panel_DeleteAppraisalRec control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel Panel_DeleteAppraisalRec;
+
+        /// <summary>
+        /// GridView_DeleteAppraisalRec control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.GridView GridView_DeleteAppraisalRec;
+
+        /// <summary>
         /// DataSource_search control.
         /// </summary>
         /// <remarks>
