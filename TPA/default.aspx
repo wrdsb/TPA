@@ -369,7 +369,7 @@
                             <asp:Label ID="lblEmpDetails" runat="server" Text="Employee Details"></asp:Label></legend>
                         <asp:ListView ID="lv_search" runat="server" DataSourceID="DataSource_search">
                             <LayoutTemplate>
-                                <table class="table table-responsive table-bordered">
+                                <table class="table table-responsive table-bordered compact-grid">
                                     <tr>
                                         <asp:Literal runat="server" ID="litDetails"></asp:Literal>
                                     </tr>
