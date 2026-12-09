@@ -18,7 +18,7 @@
                         <asp:Table runat="server">
                             <asp:TableRow>
                                 <asp:TableCell>
-                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/DECE%20Performace%20Appraisal">DECE Performance Appraisal</a>                              
+                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/DECE%20Performance%20Appraisal">DECE Performance Appraisal</a>                              
                                 </asp:TableCell>
                                 <asp:TableCell>
                                      <a href="http://ec-hr-dbt/Reports/report/HR/TPA/LTO%20Performance%20Appraisal">LTO Performance Appraisal</a>
@@ -30,9 +30,17 @@
                                     <a href="http://ec-hr-dbt/Reports/report/HR/TPA/NTIP_TO_OCT_file">NTIP TO OCT File</a>                                  
                                 </asp:TableCell>
                                 <asp:TableCell>
-                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/Teacher%20Performace%20Appraisal">Teacher Performance Appraisal</a>                                  
+                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/Teacher%20Performance%20Appraisal">Teacher Performance Appraisal</a>                                  
                                 </asp:TableCell>
                             </asp:TableRow>
+                            <asp:TableRow>
+                                <asp:TableCell>
+                                    <a href="http://ec-hr-dbt/Reports/report/HR/TPA/TPA%20Not%20Completed%20-%20Superintendent%20by%20location">TPA Not Completed - Superintendent by location</a>                              
+                                </asp:TableCell>
+                                <asp:TableCell>
+                                     <a href="http://ec-hr-dbt/Reports/report/HR/TPA/TPA%20Results%20by%20Panel%20and%20Type">TPA Results by Panel and Type</a>
+                                </asp:TableCell>
+                        </asp:TableRow>
                         </asp:Table>
                     </asp:Panel>
                 </fieldset>

@@ -66,7 +66,7 @@ namespace TPA
                 pnlRecordForm.Visible = false;
             pnl_employee.Visible = true;
             pnl_appraisal.Visible = true;
-
+            pnl_delete.Visible = true;
             if (!GenerateQuery())
             {
                 return;
@@ -146,6 +146,7 @@ namespace TPA
                                             )                                                               AS CONTRACT
 			                            , CONVERT(VARCHAR(10), emp.ORIGINAL_START_DATE, 120)                AS ORIGINAL_START_DATE
 			                            , CONVERT(VARCHAR(10), emp.REVIEW_DATE , 120)                       AS REVIEW_DATE
+                                        , YEAR(emp.REVIEW_DATE) + 5                                         AS NEXT_REVIEW_YEAR
 			                            , CONCAT_WS
 											(' | ', 
 											emp.TERMINATION_CODE,                 
@@ -261,6 +262,7 @@ namespace TPA
             clearSessionValues();
             pnl_employee.Visible = false;
             pnl_appraisal.Visible = false;
+            pnl_delete.Visible = false;
             Response.Redirect("default.aspx");
         }
 
@@ -382,10 +384,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM                ec_employee 
-                                    WHERE               surname LIKE  @p + '%'  OR known_as LIKE @p + '%'
-                                    ORDER BY            surname, first_name";
+                    string sql = @" SELECT DISTINCT     e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM                ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE               (e.surname LIKE  @p + '%'  OR e.known_as LIKE @p + '%')
+                                    AND                 v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND                 v.home_loc_ind = 'Y'
+                                    ORDER BY            e.surname, e.first_name";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
@@ -438,10 +442,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT     employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM                ec_employee 
-                                    WHERE               first_name LIKE  @p + '%' OR known_as_first LIKE @p + '%'
-                                    ORDER BY            first_name, surname ";
+                    string sql = @" SELECT DISTINCT     e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM                ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE               (e.first_name LIKE  @p + '%' OR e.known_as_first LIKE @p + '%')
+                                    AND                 v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND                 v.home_loc_ind = 'Y'
+                                    ORDER BY            e.first_name, e.surname ";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
@@ -496,10 +502,12 @@ namespace TPA
             {
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB"].ConnectionString))
                 {
-                    string sql = @" SELECT DISTINCT employee_id AS emp_id, first_name AS firstname, surname, known_as_first, known_as
-                                    FROM            ec_employee 
-                                    WHERE           employee_id LIKE  @p + '%' 
-                                    ORDER BY        employee_id DESC ";
+                    string sql = @" SELECT DISTINCT e.employee_id AS emp_id, e.first_name AS firstname, e.surname, e.known_as_first, e.known_as
+                                    FROM            ec_employee e JOIN hd_wrdsb_employee_view v ON e.EMPLOYEE_ID = v.EMPLOYEE_ID
+                                    WHERE           e.employee_id LIKE  @p + '%' 
+                                    AND             v.EMP_GROUP_CODE IN ('5100','5108','5107A','5108A','ECE') 
+                                    AND             v.home_loc_ind = 'Y'
+                                    ORDER BY        e.employee_id DESC ";
 
                     SqlCommand cmd = new SqlCommand(sql, con);
                     cmd.Parameters.Add("@p", SqlDbType.VarChar).Value = prefix;
@@ -619,6 +627,7 @@ namespace TPA
         {
             BindGrid(empid);
             Session["empId_text"] = empid;
+            LoadDeletedAppraisalRecords(empid);
         }
         void BindGrid(string empId)
         {
@@ -630,17 +639,15 @@ namespace TPA
             {
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    string sql = $@" SELECT              T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
+                    string sql = $@" SELECT             T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
                                                         , T.REVIEW_YEAR_START                                               AS ReviewStartYear
                                                         , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
                                                         , T.REVIEW_DATE                                                     AS ReviewDate
                                                         , T.RATING                                                          AS Rating
-                                                        , CONCAT_WS
-                                                            ( 
-                                                            ' - ' 
-                                                            , T.LOCATION_CODE                                                          
-                                                            , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS
-                                                            )                                                               AS Location                                                
+                                                        
+                                                         , T.LOCATION_CODE                                                  AS Location                                              
+                                                         , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS                  AS LocDesc
+                                                                                                                                                                        
                                                         , CONCAT_WS
                                                             (
                                                             ' - '
@@ -648,6 +655,10 @@ namespace TPA
                                                             , E.SURNAME + ', ' + E.FIRST_NAME COLLATE Latin1_General_CI_AS
                                                             )                                                               AS SuperintendentId
                                                         , T.COMMENT_TEXT                                                    AS Comment   
+                                                        , SUBSTRING(T.ADDED_BY, 5, LEN(T.ADDED_BY))                         AS AddedBy
+                                                        , NULLIF(CONVERT(DATE, T.ADDED_DATE), '1900-01-01')                 AS AddedDate
+                                                        , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
+                                                        , NULLIF(CONVERT(DATE, T.CHANGED_DATE), '1900-01-01')               AS ChangedDate
                                                         , T.Id
 
                                     FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T 
@@ -684,17 +695,89 @@ namespace TPA
 
         }
 
+        void LoadDeletedAppraisalRecords(string empId)
+        {
+            DataTable dt = new DataTable();
+            string connString = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
+            string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    string sql = $@" SELECT             T.CONTRACT_CATEGORY                                                 AS EvaluationCategory   
+                                                        , T.REVIEW_YEAR_START                                               AS ReviewStartYear
+                                                        , T.REVIEW_YEAR_END                                                 AS ReviewEndYear
+                                                        , T.REVIEW_DATE                                                     AS ReviewDate
+                                                        , T.RATING                                                          AS Rating
+                                                        
+                                                         , T.LOCATION_CODE                                                  AS Location                                              
+                                                         , L.DESCRIPTION_ABBR COLLATE Latin1_General_CI_AS                  AS LocDesc
+                                                                                                                                                                        
+                                                        
+                                                        , T.COMMENT_TEXT                                                    AS Comment   
+                                                        , SUBSTRING(T.ADDED_BY, 5, LEN(T.ADDED_BY))                         AS AddedBy
+                                                        , NULLIF(CONVERT(DATE, T.ADDED_DATE), '1900-01-01')                 AS AddedDate
+                                                        , SUBSTRING(T.CHANGED_BY, 5, LEN(T.CHANGED_BY))                     AS ChangedBy
+                                                        , NULLIF(CONVERT(DATE, T.CHANGED_DATE), '1900-01-01')               AS ChangedDate
+                                                        , T.DELETED_BY                                                      AS DeletedBy
+                                                        , NULLIF(CONVERT(DATE, T.DELETED_DATE), '1900-01-01')               AS DeletedDate
+                                                        , T.DELETED_COMMENT                                                 AS DeletedComment
+            
+                                                        , T.Id
+
+                                    FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT_DELETED] T 
+                                    LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                    WHERE               T.EMPLOYEE_ID =  @EmployeeID
+                                    ORDER BY            T.ADDED_DATE DESC";
+
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@EmployeeID", empId);
+
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(dt);
+                        }
+                    }
+                }
+                GridView_DeleteAppraisalRec.DataSource = dt;
+                GridView_DeleteAppraisalRec.DataBind();
+
+                if (GridView_DeleteAppraisalRec.Rows.Count == 0)
+                    pnl_delete.Visible = false;
+                else
+                    pnl_delete.Visible = true;
+                    
+            }
+            catch (Exception ex)
+            {
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
+            }
+
+
+        }
+
         protected void btnEdit_Click(object sender, EventArgs e)
         {
 
             // Reset control values in server code if needed
-            ClearFormFields();
+            ClearFormFields(false);
             div_appraisalAlert.Attributes["class"] = "announcement-modify";
             lblFormTitle.Text = "Please Modify Appraisal";
             btnSave.CssClass = "btn btn-warning";
             btnSave.Text = "Modify";
             hfRecordId.Value = "1";
             pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = true;
+
 
             scrollToBottom();
 
@@ -787,31 +870,104 @@ namespace TPA
 
         protected void btnDelete_Click(object sender, EventArgs e)
         {
-            pnlRecordForm.Visible = false;
-            appraisalRecordsGrid.SelectedIndex = -1;
+
+            string groupCode = Session["emp_group_code"]?.ToString().Trim();
+            var allowedGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "6001" };
+
+            if (string.IsNullOrEmpty(groupCode) || !allowedGroups.Contains(groupCode))
+            {
+                return; // Block unauthorized deletion
+            }
+
+
+            // Reset control values in server code if needed
+            ClearFormFields(true);
+            div_appraisalAlert.Attributes["class"] = "announcement-delete";
+            lblFormTitle.Text = "Please provide reason for deletion";
+            btnSave.CssClass = "btn btn-sm btn-danger";
+            btnSave.Text = "Delete";
+            hfRecordId.Value = "-1";
+            pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = false;
+
+
+            scrollToBottom();
 
             LinkButton btn = (LinkButton)sender;
+
             int rowIndex = Convert.ToInt32(btn.CommandArgument);
 
             try
             {
-                int id = Convert.ToInt32(appraisalRecordsGrid.DataKeys[rowIndex].Value);
+                string empId = Session["empId_text"].ToString();
+                string WRDSB = WebConfigurationManager.AppSettings["WrdsbDatabaseName"].ToString();
+                var Id = appraisalRecordsGrid.DataKeys[rowIndex].Value;
+                Session["Id"] = Id;
 
-                string sql = @"DELETE FROM [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] WHERE Id = @Id";
+                // Use this id to retrieve the row from the database
+                string sql = $@" SELECT              T.CONTRACT_CATEGORY                         AS CONTRACT_CATEGORY
+                                                    , T.REVIEW_YEAR_START                       AS REVIEW_YEAR_START
+                                                    , T.REVIEW_YEAR_END                         AS REVIEW_YEAR_END
+                                                    , FORMAT(T.REVIEW_DATE, 'yyyy-MM-dd')       AS REVIEW_DATE
+                                                    , T.RATING                                  AS RATING
+                                                    , T.LOCATION_CODE                           AS LOCATION_CODE
+                                                    , L.DESCRIPTION_ABBR                        AS LOC_DESCRIPTION_ABBR
+                                                    , T.COMMENT_TEXT                            AS COMMENT_TEXT
+                                                    , TRIM(T.SUPERINTENDENT_ID)                 AS SUPERINTENDENT_ID
+                                                    , E.SURNAME + ', ' + E.FIRST_NAME           AS SUPERINTENDENT_NAME
+                                FROM                [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] T
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_LOCATIONS] L ON L.LOCATION_CODE = T.LOCATION_CODE COLLATE Latin1_General_CI_AS
+                                LEFT JOIN           [{WRDSB}].[dbo].[EC_EMPLOYEE] E ON E.EMPLOYEE_ID = TRIM(T.SUPERINTENDENT_ID) COLLATE Latin1_General_CI_AS
+                                WHERE               T.Id = @Id AND T.EMPLOYEE_ID = @empId";
                 using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
                 {
+                    con.Open();
                     using (SqlCommand cmd = new SqlCommand(sql, con))
                     {
-                        cmd.Parameters.AddWithValue("@Id", id);
-                        con.Open();
-                        cmd.ExecuteNonQuery();
-                        con.Close();
+                        cmd.Parameters.AddWithValue("@Id", Id);
+                        cmd.Parameters.AddWithValue("@empId", empId);
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            if (reader.HasRows)
+                            {
+                                while (reader.Read())
+                                {
+                                    var categoryValue = reader["CONTRACT_CATEGORY"].ToString();
+                                    // Verify the item actually exists in the dropdown before selecting it
+                                    if (ddlCategory.Items.FindByValue(categoryValue) != null)
+                                    {
+                                        ddlCategory.SelectedValue = categoryValue;
+                                    }
+                                    else
+                                    {
+                                        ddlCategory.SelectedIndex = 0; // Fallback to default/first item (e.g., "--Select--")
+                                    }
+                                    txtReviewStartYear.Text = reader["REVIEW_YEAR_START"].ToString();
+                                    txtReviewEndYear.Text = reader["REVIEW_YEAR_END"].ToString();
+                                    txtReviewDate.Text = reader["REVIEW_DATE"].ToString();
+                                    var ratingValue = reader["RATING"].ToString();
+                                    // Verify the item actually exists in the dropdown before selecting it
+                                    if (ddlRating.Items.FindByValue(ratingValue) != null)
+                                    {
+                                        ddlRating.SelectedValue = ratingValue;
+                                    }
+                                    else
+                                    {
+                                        ddlRating.SelectedIndex = 0; // Fallback to default/first item (e.g., "--Select--")
+                                    }
+                                    txtLocation.Text = reader["LOCATION_CODE"].ToString();
+                                    txtLocDesc.Text = reader["LOC_DESCRIPTION_ABBR"].ToString();
+                                    txtComment.Text = reader["COMMENT_TEXT"].ToString();
+                                    txtSuperintendentId.Text = reader["SUPERINTENDENT_ID"].ToString();
+                                    txtSuperintendentName.Text = reader["SUPERINTENDENT_NAME"].ToString();
+
+                                }
+                            }
+                        }
                     }
                 }
-                BindGrid(Session["empId_text"].ToString());
-
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
                 ScriptManager.RegisterStartupScript(
@@ -822,7 +978,6 @@ namespace TPA
                     true
                 );
             }
-
         }
         protected void btnSave_Click(object sender, EventArgs e)
         {
@@ -834,6 +989,10 @@ namespace TPA
                 appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#d4edda");
                 appraisalRecordsGrid.SelectedIndex = 0;
             }
+            else if(hfRecordId.Value == "-1")
+            {
+                deleteAppraisalRecord();
+            }
             else
             {
                 updateAppraisalRecord();
@@ -841,6 +1000,124 @@ namespace TPA
                 pnlRecordForm.Visible = false;
                 //appraisalRecordsGrid.SelectedIndex = -1;
 
+            }
+        }
+        void deleteAppraisalRecord()
+        {
+            pnlRecordForm.Visible = false;
+            appraisalRecordsGrid.SelectedIndex = -1;
+
+            try
+            {
+
+
+                //string sql = @"DELETE FROM [HDHRP].[IPDBA].[HD_TEACHER_EVAL_RESULT] WHERE Id = @Id";
+                //using (SqlConnection con = new SqlConnection(ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString))
+                //{
+                //    using (SqlCommand cmd = new SqlCommand(sql, con))
+                //    {
+                //        cmd.Parameters.AddWithValue("@Id", id);
+                //        con.Open();
+                //        cmd.ExecuteNonQuery();
+                //        con.Close();
+                //    }
+                //}
+
+
+                int id = Convert.ToInt32(Session["Id"]);
+                string deleteReason = txtReasonForDeletion.Text.Trim();
+                string currentUser = Session["username"].ToString();  // Or your session username variable
+
+                string connStr = ConfigurationManager.ConnectionStrings["SQLDB_HDHRP"].ConnectionString;
+
+                string sql = @"
+                DELETE FROM [IPDBA].[HD_TEACHER_EVAL_RESULT]
+                OUTPUT 
+                    DELETED.[Id],
+                    DELETED.[EMPLOYEE_ID],
+                    DELETED.[CONTRACT_CATEGORY],
+                    DELETED.[REVIEW_YEAR_START],
+                    DELETED.[REVIEW_YEAR_END],
+                    DELETED.[REVIEW_DATE],
+                    DELETED.[RATING],
+                    DELETED.[LOCATION_CODE],
+                    DELETED.[NEXT_REVIEW_YEAR_START],
+                    DELETED.[NEXT_REVIEW_YEAR_END],
+                    DELETED.[COMMENT_TEXT],
+                    DELETED.[ADDED_BY],
+                    DELETED.[ADDED_DATE],
+                    DELETED.[CHANGED_BY],
+                    DELETED.[CHANGED_DATE],
+                    DELETED.[SUPERINTENDENT_ID],
+                    @DeletedComment,
+                    @DeletedBy,
+                    SYSDATETIME()
+                INTO [IPDBA].[HD_TEACHER_EVAL_RESULT_DELETED]
+                (
+                    [Id],
+                    [EMPLOYEE_ID],
+                    [CONTRACT_CATEGORY],
+                    [REVIEW_YEAR_START],
+                    [REVIEW_YEAR_END],
+                    [REVIEW_DATE],
+                    [RATING],
+                    [LOCATION_CODE],
+                    [NEXT_REVIEW_YEAR_START],
+                    [NEXT_REVIEW_YEAR_END],
+                    [COMMENT_TEXT],
+                    [ADDED_BY],
+                    [ADDED_DATE],
+                    [CHANGED_BY],
+                    [CHANGED_DATE],
+                    [SUPERINTENDENT_ID],
+                    [DELETED_COMMENT],
+                    [DELETED_BY],
+                    [DELETED_DATE]
+                )
+                WHERE [Id] = @Id;";
+
+                using (SqlConnection conn = new SqlConnection(connStr))
+                {
+                    conn.Open();
+                    using (SqlTransaction transaction = conn.BeginTransaction())
+                    {
+                        try
+                        {
+                            using (SqlCommand cmd = new SqlCommand(sql, conn, transaction))
+                            {
+                                cmd.CommandType = CommandType.Text;
+                                cmd.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                                cmd.Parameters.Add("@DeletedComment", SqlDbType.VarChar, 500).Value = deleteReason;
+                                cmd.Parameters.Add("@DeletedBy", SqlDbType.VarChar, 30).Value = currentUser;
+
+                                cmd.ExecuteNonQuery();
+                            }
+
+                            transaction.Commit();
+                        }
+                        catch
+                        {
+                            transaction.Rollback();
+                            throw;
+                        }
+                    }
+                }
+
+
+                BindGrid(Session["empId_text"].ToString());
+                LoadDeletedAppraisalRecords(Session["empId_text"].ToString());
+
+            }
+            catch (Exception ex)
+            {
+                string safeMessage = HttpUtility.JavaScriptStringEncode(ex.Message);
+                ScriptManager.RegisterStartupScript(
+                    this,
+                    this.GetType(),
+                    "errAlert",
+                    $"alert('Error: {safeMessage}');",
+                    true
+                );
             }
         }
         void addAppraisalRecord()
@@ -855,7 +1132,7 @@ namespace TPA
             string rating = ddlRating.SelectedValue;
             string location = txtLocation.Text;
             string comment = txtComment.Text;
-            string addedBy = Session["ein"].ToString();
+            string addedBy = "OPS$"+Session["username"].ToString();
             string superintendentId = txtSuperintendentId.Text;
 
             try
@@ -937,7 +1214,7 @@ namespace TPA
             string rating = ddlRating.SelectedValue;
             string location = txtLocation.Text;
             string comment = txtComment.Text;
-            string changedBy = Session["ein"].ToString();
+            string changedBy = "OPS$" + Session["username"].ToString();
             string superintendentId = txtSuperintendentId.Text;
 
             try
@@ -989,7 +1266,7 @@ namespace TPA
         protected void btnAdd_Click(object sender, EventArgs e)
         {
             // Reset control values in server code if needed
-            ClearFormFields();
+            ClearFormFields(false);
             div_appraisalAlert.Attributes["class"] = "announcement";
             lblFormTitle.Text = "Please Submit New Appraisal";
             btnSave.Attributes["class"] = "btn btn-success";
@@ -1007,6 +1284,7 @@ namespace TPA
             txtReviewDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
 
             pnlRecordForm.Visible = true; // Displays the form on page
+            rfv_txtComment.Enabled = false;
 
             scrollToBottom();
         }
@@ -1026,7 +1304,7 @@ namespace TPA
             ScriptManager.RegisterStartupScript(this, GetType(), "ScrollToBottom", script, true);
         }
         // Helper to reset fields
-        private void ClearFormFields()
+        private void ClearFormFields(bool deleteFlag)
         {
             ddlCategory.SelectedIndex = 0;
             txtReviewStartYear.Text = string.Empty;
@@ -1039,6 +1317,42 @@ namespace TPA
             txtSuperintendentName.Text = string.Empty;
             txtComment.Text = string.Empty;
             appraisalRecordsGrid.SelectedIndex = -1;
+            
+
+            if (deleteFlag)
+            {
+                ddlCategory.Enabled = false;
+                txtReviewStartYear.Enabled = false;
+                txtReviewEndYear.Enabled = false;
+                txtReviewDate.Enabled = false;
+                ddlRating.Enabled = false;
+                txtLocation.Enabled = false;
+                txtComment.Enabled = false;
+
+                lblReasonForDeletion.Visible = true;
+                txtReasonForDeletion.Visible = true;
+                rfvReasonForDeletion.Enabled = true;
+                txtReasonForDeletion.Text = string.Empty;
+
+
+            }
+            else
+            {
+                ddlCategory.Enabled = true;
+                txtReviewStartYear.Enabled = true;
+                txtReviewEndYear.Enabled = true;
+                txtReviewDate.Enabled = true;
+                ddlRating.Enabled = true;
+                txtLocation.Enabled = true;
+                txtComment.Enabled = true;
+
+                lblReasonForDeletion.Visible = false;
+                txtReasonForDeletion.Visible = false;
+                rfvReasonForDeletion.Enabled = false;
+
+             
+
+            }
         }
 
         protected void btnCancel_Click(object sender, EventArgs e)
@@ -1057,6 +1371,46 @@ namespace TPA
                 // Sets SelectedIndex to highlight the row using SelectedRowStyle
                 appraisalRecordsGrid.SelectedIndex = rowIndex;
             }
+            if (e.CommandName == "DeleteRecord")
+            {
+                int rowIndex = Convert.ToInt32(e.CommandArgument);
+                appraisalRecordsGrid.SelectedRowStyle.BackColor = ColorTranslator.FromHtml("#F8D7DA");
+                // Sets SelectedIndex to highlight the row using SelectedRowStyle
+                appraisalRecordsGrid.SelectedIndex = rowIndex;
+            }
+        }
+
+        protected void appraisalRecordsGrid_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType == DataControlRowType.DataRow)
+            {
+                LinkButton btnDelete = (LinkButton)e.Row.FindControl("btnDelete");
+                if (btnDelete != null)
+                {
+                    string groupCode = Session["emp_group_code"]?.ToString().Trim();
+
+                    // the exact group codes that should be allowed to delete
+                    var allowedGroups = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        "6001"
+                
+                    };
+
+                    if (string.IsNullOrEmpty(groupCode) || !allowedGroups.Contains(groupCode))
+                    {
+                       // btnDelete.Enabled = false;
+                       // btnDelete.CssClass += " disabled"; // Visually dims button and blocks Bootstrap click
+                        btnDelete.Visible = false;
+                        
+                        
+                    }
+                }
+            }
+        }
+
+        protected void linkBtn_delete_Click(object sender, EventArgs e)
+        {
+            Panel_DeleteAppraisalRec.Visible = !Panel_DeleteAppraisalRec.Visible;
         }
     }
 }
